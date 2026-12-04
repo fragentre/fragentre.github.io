@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fragentre — Authentic Perfume Decants</title>
 <meta name="theme-color" content="#FFFFFF">
+<link rel="apple-touch-icon" sizes="180x180" href="images/logo-cream.PNG">
+<link rel="icon" type="image/png" sizes="32x32" href="images/logo-cream.PNG">
+<link rel="icon" type="image/png" sizes="192x192" href="images/logo-cream.PNG">
+<link rel="shortcut icon" href="images/logo-cream.PNG">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&family=Montserrat:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -349,7 +353,7 @@ header{background:rgba(255,255,255,.82)}
   <section class="wrap" id="shelfSection">
     <div class="shelfHead">
       <div>
-        <span class="eyebrow">THE EDIT</span><h2>Featured Decants</h2>
+        <h2>Featured Decants</h2>
         <p>Swipe to explore — or view the full collection</p>
       </div>
       <button class="viewAllBtn" type="button" data-act="collection">View all →</button>
@@ -726,7 +730,7 @@ function renderBag(){
   const n=S.bag.reduce((a,i)=>a+i.qty,0),sub=S.bag.reduce((a,i)=>a+find(i.id).pr[i.size]*i.qty,0),b=$('#badge');
   b.textContent=n;b.classList.toggle('hidden',!n);
   $('#bagBody').innerHTML=n?S.bag.map((i,x)=>{const p=find(i.id);return `<div class="bi"><div class="th">${img(p)}</div><div class="bm"><b>${esc(p.name)}</b><span>${i.size}ML • ${fmt(p.pr[i.size])}</span><div class="bq"><button type="button" data-act="bq" data-x="${x}" data-d="-1" aria-label="Decrease">−</button><span>${i.qty}</span><button type="button" data-act="bq" data-x="${x}" data-d="1" aria-label="Increase">+</button><button class="rm" type="button" data-act="rm" data-x="${x}">Remove</button></div></div></div>`}).join(''):'<p class="empty" style="padding:56px 0">Your cart is empty.</p>';
-  $('#bagFoot').innerHTML=`<div class="tl"><span>Subtotal</span><span>${fmt(sub)}</span></div><div class="tl"><span>Nationwide Delivery</span><span>${fmt(n?DEL:0)}</span></div><div class="tl t"><span>Total</span><span>${fmt(n?sub+DEL:0)}</span></div><button class="btn" type="button" data-act="checkout" ${n?'':'disabled'}>Checkout on WhatsApp</button>`;
+  $('#bagFoot').innerHTML=`<div class="tl t"><span>Subtotal</span><span>${fmt(sub)}</span></div><button class="btn" type="button" data-act="checkout" ${n?'':'disabled'}>Checkout on WhatsApp</button>`;
 }
 
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
@@ -796,11 +800,11 @@ document.addEventListener('click',e=>{
     case 'size':S.size=+d.s;renderDetail();break;
     case 'qty':S.qty=Math.max(1,Math.min(20,S.qty+ +d.d));renderDetail();break;
     case 'add':{const p=find(S.pid),x=S.bag.find(i=>i.id===p.id&&i.size===S.size);x?x.qty+=S.qty:S.bag.push({id:p.id,size:S.size,qty:S.qty});renderBag();toast('Added to cart')}break;
-    case 'quick':{const p=find(S.pid);wa(`Hi Fragentre! I'd like to order:\n${S.qty} × ${p.name} ${S.size}ML = ${fmt(p.pr[S.size]*S.qty)}\n(+ ${fmt(DEL)} delivery)`)}break;
+    case 'quick':{const p=find(S.pid),t=p.pr[S.size]*S.qty;wa(`Hello! I'd like to place an order:\n\n1. ${p.name} – ${S.size}ml × ${S.qty} = ${fmt(t)}\n\nTotal items: ${S.qty}\nTotal decants: ${S.qty}\n\nSubtotal: ${fmt(t)}`)}break;
     case 'notify':{const p=find(S.pid);wa(`Hi Fragentre! Please notify me when ${p.name} (${S.size}ML) is back in stock.`)}break;
     case 'bq':{const i=S.bag[+d.x];i.qty+=+d.d;if(i.qty<1)S.bag.splice(+d.x,1);renderBag()}break;
     case 'rm':S.bag.splice(+d.x,1);renderBag();break;
-    case 'checkout':{if(!S.bag.length)break;let sub=0;const L=S.bag.map(i=>{const p=find(i.id),t=p.pr[i.size]*i.qty;sub+=t;return `• ${i.qty} × ${p.name} ${i.size}ML = ${fmt(t)}`});wa(`Hi Fragentre! I'd like to place an order:\n${L.join('\n')}\n\nSubtotal: ${fmt(sub)}\nDelivery: ${fmt(DEL)}\nTotal: ${fmt(sub+DEL)}\n\nPayment: Cash on Delivery`)}break;
+    case 'checkout':{if(!S.bag.length)break;let sub=0,n=0;const by={};const L=S.bag.map((i,x)=>{const p=find(i.id),t=p.pr[i.size]*i.qty;sub+=t;n+=i.qty;by[i.size]=(by[i.size]||0)+i.qty;return `${x+1}. ${p.name} – ${i.size}ml × ${i.qty} = ${fmt(t)}`});const B=Object.keys(by).map(Number).sort((a,b)=>a-b).map(z=>`${z}ml × ${by[z]}`);wa(`Hello! I'd like to place an order:\n\n${L.join('\n')}\n\nTotal items: ${n}\nBy size:\n${B.join('\n')}\n\nSubtotal: ${fmt(sub)}`)}break;
     case 'stock':{const v=$('#req').value.trim();wa(v?`Hi Fragentre! Please stock this perfume next: ${v}`:`Hi Fragentre! I have a perfume request for your next restock.`)}break;
     case 'wa':wa('Hi Fragentre!');break;
   }
